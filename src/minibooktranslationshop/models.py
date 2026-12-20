@@ -1,5 +1,5 @@
-from typing import Optional
-from sqlalchemy import String
+from typing import Optional, List
+from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.orm import DeclarativeBase
 
@@ -14,7 +14,7 @@ class User(Base):
     nickname: Mapped[str] = mapped_column(String(30))
     password_hash: Mapped[str] = mapped_column(String())
 
-    translations: Mapped[Optional["Translation"]] = relationship(back_populates="translator")
+    translations: Mapped[List["Translation"]] = relationship(back_populates="translator")
 
     def __repr__(self):
         return f"{self.id} User {self.nickname}"
@@ -25,7 +25,7 @@ class Book(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(255))
-    description: Mapped[str] = mapped_column(String())
+    description: Mapped[Optional[str]] = mapped_column(String())
     author: Mapped[str] = mapped_column(String(255))
     country: Mapped[str] = mapped_column(String(255))
 
@@ -40,8 +40,11 @@ class Translation(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     language: Mapped[str] = mapped_column(String())
-    book_id: Mapped[Book] = relationship(back_populates="translations")
+    book_id: Mapped[int] = mapped_column(ForeignKey(Book.id))
+    translator_id: Mapped[int] = mapped_column(ForeignKey(User.id))
+
+    book: Mapped[Book] = relationship(back_populates="translations")
     translator: Mapped[User] = relationship(back_populates="translations")
 
     def __repr__(self):
-        return f"{self.book_id} Translation {self.language} {self.translator}"
+        return f"{self.book.name} Translation {self.language} {self.translator}"
