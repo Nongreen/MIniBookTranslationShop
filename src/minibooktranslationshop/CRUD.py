@@ -1,6 +1,6 @@
 from typing import Optional, List
 
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
 
 from minibooktranslationshop.models import User, Book, Translation
@@ -20,6 +20,10 @@ class UserCRUD:
     def get(session: Session, user_id: int) -> type[User] | None:
         user = session.get(User, user_id)
         return user
+
+    @staticmethod
+    def get_by_nickname(session: Session, nickname: str) -> type[User] | None:
+        return session.scalar(select(User).where(User.nickname == nickname))
 
     @staticmethod
     def list(session: Session, skip: int = 0, limit: int = 100) -> List[type[User]]:
@@ -84,7 +88,7 @@ class BookCRUD:
         book = session.get(Book, book_id)
         if book is None:
             return False
-        session.delete(book)
+        session.execute(delete(Book).where(Book.id == book_id))
         session.commit()
         return True
 
